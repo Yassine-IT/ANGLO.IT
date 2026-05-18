@@ -1,0 +1,1093 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Anglo School - نظام إدارة PPE</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/tabler-icons@latest/tabler-icons.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        :root {
+            --primary: #1A4D7C;
+            --primary-dark: #0f3a5f;
+            --secondary: #6C63FF;
+            --success: #52C41A;
+            --warning: #FAAD14;
+            --danger: #F5222D;
+            --info: #1890FF;
+            --light: #F0F2F5;
+            --white: #FFFFFF;
+            --text-primary: #262626;
+            --text-secondary: #8C8C8C;
+            --border: #E8E8E8;
+            --shadow: 0 2px 8px rgba(0,0,0,0.06);
+            --shadow-lg: 0 6px 20px rgba(0,0,0,0.1);
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1A4D7C 0%, #2d6a9f 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+        }
+
+        /* LANGUAGE SELECTOR */
+        .language-selector {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 2000;
+            display: flex;
+            gap: 8px;
+            background: white;
+            padding: 8px;
+            border-radius: 25px;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .lang-btn {
+            background: transparent;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 13px;
+            transition: all 0.3s ease;
+            color: var(--text-secondary);
+        }
+
+        .lang-btn:hover { background: var(--light); }
+        .lang-btn.active { background: var(--primary); color: white; }
+
+        /* LOGIN PAGE */
+        .login-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .login-card {
+            background: white;
+            border-radius: 20px;
+            padding: 50px 40px;
+            max-width: 500px;
+            width: 100%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            animation: slideUp 0.5s ease;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .login-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .login-logo {
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 20px;
+            background-image: url('logo.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+        }
+
+        .login-title {
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .login-subtitle {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text-primary);
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 14px 16px;
+            border: 2px solid var(--border);
+            border-radius: 10px;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            background: var(--white);
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(26, 77, 124, 0.1);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+            font-weight: 600;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(26, 77, 124, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(26, 77, 124, 0.4);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--success) 0%, #389e0d 100%);
+            box-shadow: 0 4px 12px rgba(82, 196, 26, 0.3);
+        }
+
+        .btn:disabled {
+            background: #d9d9d9;
+            cursor: not-allowed;
+            box-shadow: none;
+            transform: none;
+        }
+
+        .demo-credentials {
+            background: #FFF7E6;
+            border: 2px solid var(--warning);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+        }
+
+        .demo-credentials strong {
+            color: var(--warning);
+            display: block;
+            margin-bottom: 10px;
+        }
+
+        .demo-item {
+            margin: 5px 0;
+            padding: 5px 0;
+            color: var(--text-secondary);
+        }
+
+        /* MAIN SYSTEM */
+        .main-system { display: none; }
+        .main-system.active { display: block; }
+
+        .sidebar {
+            position: fixed;
+            right: 0;
+            top: 0;
+            width: 260px;
+            height: 100vh;
+            background: var(--white);
+            box-shadow: var(--shadow-lg);
+            padding: 30px 20px;
+            z-index: 1000;
+            overflow-y: auto;
+        }
+        
+        .logo-sidebar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .logo-sidebar img {
+            width: 80px;
+            height: 80px;
+            object-fit: contain;
+        }
+
+        .school-name {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+        
+        .school-name h2 { color: var(--primary); font-size: 18px; margin-bottom: 5px; }
+        .school-name p { color: var(--text-secondary); font-size: 11px; }
+
+        .user-profile {
+            background: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 16px;
+        }
+
+        .user-details { flex: 1; }
+        .user-name { font-weight: 600; font-size: 14px; color: var(--text-primary); }
+        .user-role { font-size: 12px; color: var(--text-secondary); }
+
+        .logout-btn {
+            background: transparent;
+            border: none;
+            color: var(--danger);
+            font-size: 18px;
+            cursor: pointer;
+            padding: 5px;
+        }
+        
+        .nav-menu { list-style: none; }
+        .nav-item { margin-bottom: 10px; }
+        
+        .nav-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            color: var(--text-secondary);
+            text-decoration: none;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            cursor: pointer;
+        }
+        
+        .nav-link:hover {
+            background: var(--light);
+            color: var(--primary);
+            transform: translateX(-4px);
+        }
+        
+        .nav-link.active {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            box-shadow: var(--shadow);
+        }
+        
+        .nav-link i { font-size: 20px; }
+        
+        .main-content {
+            margin-right: 280px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+        
+        .top-bar {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 20px 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+        
+        .welcome {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-lg);
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .stat-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+        }
+        
+        .stat-icon.blue { background: #E6F4FF; color: var(--info); }
+        .stat-icon.green { background: #F6FFED; color: var(--success); }
+        .stat-icon.orange { background: #FFF7E6; color: var(--warning); }
+        .stat-icon.purple { background: #F9F0FF; color: var(--secondary); }
+        
+        .stat-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: var(--text-secondary);
+            font-size: 14px;
+        }
+
+        .card {
+            background: var(--white);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--border);
+        }
+
+        .card-title {
+            font-size: 20px;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; animation: fadeIn 0.4s ease; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .alert {
+            padding: 16px 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 14px;
+        }
+        
+        .alert-success {
+            background: #F6FFED;
+            border-right: 4px solid var(--success);
+            color: #135200;
+        }
+
+        .alert-info {
+            background: #E6F4FF;
+            border-right: 4px solid var(--info);
+            color: #0050B3;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        thead {
+            background: var(--primary);
+            color: white;
+        }
+
+        th, td {
+            padding: 15px;
+            text-align: right;
+        }
+
+        td {
+            border-bottom: 1px solid var(--border);
+        }
+
+        tr:hover {
+            background: var(--light);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-success { background: #F6FFED; color: var(--success); }
+        .badge-info { background: #E6F4FF; color: var(--info); }
+        .badge-warning { background: #FFF7E6; color: var(--warning); }
+    </style>
+</head>
+<body>
+    <!-- LANGUAGE SELECTOR -->
+    <div class="language-selector">
+        <button class="lang-btn active" onclick="changeLanguage('ar')">🇸🇦 عربي</button>
+        <button class="lang-btn" onclick="changeLanguage('fr')">🇫🇷 Français</button>
+        <button class="lang-btn" onclick="changeLanguage('en')">🇬🇧 English</button>
+    </div>
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="login-logo"></div>
+                <h1 class="login-title" id="loginTitle">Anglo School</h1>
+                <p class="login-subtitle">By Elaraki School • نظام إدارة PPE</p>
+            </div>
+
+            <form onsubmit="login(event)">
+                <div class="form-group">
+                    <label id="labelUsername">اسم المستخدم</label>
+                    <input type="text" id="username" placeholder="أدخلي اسم المستخدم" required>
+                </div>
+
+                <div class="form-group">
+                    <label id="labelPassword">كلمة المرور</label>
+                    <input type="password" id="password" placeholder="أدخلي كلمة المرور" required>
+                </div>
+
+                <button type="submit" class="btn">
+                    <i class="ti ti-login"></i>
+                    <span id="loginBtn">تسجيل الدخول</span>
+                </button>
+            </form>
+
+            <div class="demo-credentials">
+                <strong id="demoTitle">🔐 حسابات تجريبية:</strong>
+                <div class="demo-item">
+                    <strong>⚙️ <span id="adminLabel">إدارة</span>:</strong> admin / admin123
+                </div>
+                <div class="demo-item">
+                    <strong>👩‍🏫 <span id="teacherLabel">معلمة</span>:</strong> teacher / 123456
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN SYSTEM -->
+    <div id="mainSystem" class="main-system">
+        <div class="sidebar">
+            <div class="logo-sidebar">
+                <img src="logo.png" alt="Anglo School">
+            </div>
+
+            <div class="school-name">
+                <h2>Anglo School</h2>
+                <p>By Elaraki School</p>
+            </div>
+
+            <div class="user-profile">
+                <div class="user-avatar" id="userAvatar">A</div>
+                <div class="user-details">
+                    <div class="user-name" id="userName"></div>
+                    <div class="user-role" id="userRole"></div>
+                </div>
+                <button class="logout-btn" onclick="logout()" title="تسجيل الخروج">
+                    <i class="ti ti-logout"></i>
+                </button>
+            </div>
+            
+            <ul class="nav-menu" id="navMenu"></ul>
+        </div>
+
+        <div class="main-content">
+            <div class="top-bar">
+                <div class="welcome" id="welcomeMessage">مرحباً 👋</div>
+            </div>
+
+            <!-- Dashboard -->
+            <div id="dashboard" class="tab-content active">
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="alert alert-success">
+                    <i class="ti ti-check-circle"></i>
+                    <span id="dashboardMessage"></span>
+                </div>
+            </div>
+
+            <!-- Manage Teachers -->
+            <div id="teachers" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" id="addTeacherTitle">إضافة معلمة جديدة</h3>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="form-group">
+                            <label id="labelFullName">الاسم الكامل</label>
+                            <input type="text" id="teacherName" placeholder="مثال: فاطمة أحمد">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelTeacherUsername">اسم المستخدم</label>
+                            <input type="text" id="teacherUsername" placeholder="مثال: fatima">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelTeacherPassword">كلمة المرور</label>
+                            <input type="password" id="teacherPassword" placeholder="كلمة مرور قوية">
+                        </div>
+                        <div class="form-group">
+                            <label id="labelLevel">المستوى</label>
+                            <select id="teacherLevel">
+                                <option value="">اختاري</option>
+                                <option value="PS">PS - Petite Section</option>
+                                <option value="MS">MS - Moyenne Section</option>
+                                <option value="GS">GS - Grande Section</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label id="labelGroup">الفصل</label>
+                            <select id="teacherGroup">
+                                <option value="">اختاري</option>
+                                <option value="A">A</option>
+                                <option value="B">B</option>
+                                <option value="C">C</option>
+                            </select>
+                        </div>
+                        <div class="form-group" style="display: flex; align-items: flex-end;">
+                            <button class="btn btn-success" onclick="addTeacher()" id="btnAddTeacher">
+                                <i class="ti ti-plus"></i> إضافة معلمة
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title" id="teachersListTitle">قائمة المعلمات</h3>
+                    </div>
+                    <table id="teachersTable">
+                        <thead>
+                            <tr>
+                                <th>#</th>
+                                <th id="thName">الاسم</th>
+                                <th id="thUsername">اسم المستخدم</th>
+                                <th id="thLevel">المستوى</th>
+                                <th id="thGroup">الفصل</th>
+                                <th id="thStatus">الحالة</th>
+                            </tr>
+                        </thead>
+                        <tbody id="teachersTableBody"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Students -->
+            <div id="students" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">إدارة الأطفال</h3>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="ti ti-info-circle"></i>
+                        <span>قريباً: إضافة وإدارة الأطفال حسب PPE1, PPE2, PPE3</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Reports -->
+            <div id="reports" class="tab-content">
+                <div class="card">
+                    <div class="card-header">
+                        <h3 class="card-title">التقارير</h3>
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="ti ti-chart-bar"></i>
+                        <span>قريباً: تقارير شاملة وإحصائيات</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentLang = 'ar';
+        let currentUser = null;
+        let teachers = JSON.parse(localStorage.getItem('angloSchoolTeachers')) || [];
+
+        // Complete Translations
+        const t = {
+            ar: {
+                loginTitle: 'Anglo School',
+                username: 'اسم المستخدم',
+                password: 'كلمة المرور',
+                usernamePlaceholder: 'أدخلي اسم المستخدم',
+                passwordPlaceholder: 'أدخلي كلمة المرور',
+                loginBtn: 'تسجيل الدخول',
+                demoTitle: '🔐 حسابات تجريبية:',
+                teacher: 'معلمة',
+                admin: 'إدارة',
+                welcome: 'مرحباً',
+                dashboard: 'لوحة التحكم',
+                manageTeachers: 'إدارة المعلمات',
+                students: 'الأطفال',
+                reports: 'التقارير',
+                totalTeachers: 'عدد المعلمات',
+                totalStudents: 'إجمالي الأطفال',
+                activeClasses: 'الفصول النشطة',
+                levels: 'المستويات',
+                addNewTeacher: 'إضافة معلمة جديدة',
+                fullName: 'الاسم الكامل',
+                usernameField: 'اسم المستخدم',
+                passwordField: 'كلمة المرور',
+                level: 'المستوى',
+                group: 'الفصل',
+                choose: 'اختاري',
+                addTeacher: 'إضافة معلمة',
+                teachersList: 'قائمة المعلمات',
+                name: 'الاسم',
+                status: 'الحالة',
+                active: 'نشط',
+                fullPermissions: 'لديك صلاحيات كاملة',
+                studentsCount: 'عدد الأطفال',
+                logoutConfirm: 'هل أنتِ متأكدة من تسجيل الخروج؟',
+                fillAllFields: 'يجب ملء جميع الحقول!',
+                teacherAddedSuccess: 'تم إضافة المعلمة بنجاح!',
+                incorrectCredentials: 'اسم المستخدم أو كلمة المرور غير صحيحة!'
+            },
+            fr: {
+                loginTitle: 'Anglo School',
+                username: "Nom d'utilisateur",
+                password: 'Mot de passe',
+                usernamePlaceholder: "Entrez le nom d'utilisateur",
+                passwordPlaceholder: 'Entrez le mot de passe',
+                loginBtn: 'Se connecter',
+                demoTitle: '🔐 Comptes de démonstration:',
+                teacher: 'Enseignante',
+                admin: 'Administration',
+                welcome: 'Bienvenue',
+                dashboard: 'Tableau de bord',
+                manageTeachers: 'Gérer les enseignantes',
+                students: 'Élèves',
+                reports: 'Rapports',
+                totalTeachers: "Nombre d'enseignantes",
+                totalStudents: 'Total des élèves',
+                activeClasses: 'Classes actives',
+                levels: 'Niveaux',
+                addNewTeacher: 'Ajouter une nouvelle enseignante',
+                fullName: 'Nom complet',
+                usernameField: "Nom d'utilisateur",
+                passwordField: 'Mot de passe',
+                level: 'Niveau',
+                group: 'Groupe',
+                choose: 'Choisir',
+                addTeacher: 'Ajouter enseignante',
+                teachersList: 'Liste des enseignantes',
+                name: 'Nom',
+                status: 'Statut',
+                active: 'Actif',
+                fullPermissions: 'Vous avez tous les droits',
+                studentsCount: "Nombre d'élèves",
+                logoutConfirm: 'Êtes-vous sûr de vouloir vous déconnecter?',
+                fillAllFields: 'Veuillez remplir tous les champs!',
+                teacherAddedSuccess: 'Enseignante ajoutée avec succès!',
+                incorrectCredentials: "Nom d'utilisateur ou mot de passe incorrect!"
+            },
+            en: {
+                loginTitle: 'Anglo School',
+                username: 'Username',
+                password: 'Password',
+                usernamePlaceholder: 'Enter username',
+                passwordPlaceholder: 'Enter password',
+                loginBtn: 'Login',
+                demoTitle: '🔐 Demo accounts:',
+                teacher: 'Teacher',
+                admin: 'Administration',
+                welcome: 'Welcome',
+                dashboard: 'Dashboard',
+                manageTeachers: 'Manage Teachers',
+                students: 'Students',
+                reports: 'Reports',
+                totalTeachers: 'Number of Teachers',
+                totalStudents: 'Total Students',
+                activeClasses: 'Active Classes',
+                levels: 'Levels',
+                addNewTeacher: 'Add New Teacher',
+                fullName: 'Full Name',
+                usernameField: 'Username',
+                passwordField: 'Password',
+                level: 'Level',
+                group: 'Group',
+                choose: 'Choose',
+                addTeacher: 'Add Teacher',
+                teachersList: 'Teachers List',
+                name: 'Name',
+                status: 'Status',
+                active: 'Active',
+                fullPermissions: 'You have full permissions',
+                studentsCount: 'Number of Students',
+                logoutConfirm: 'Are you sure you want to logout?',
+                fillAllFields: 'Please fill all fields!',
+                teacherAddedSuccess: 'Teacher added successfully!',
+                incorrectCredentials: 'Incorrect username or password!'
+            }
+        };
+
+        // Default users
+        const defaultUsers = {
+            admin: {
+                username: 'admin',
+                password: 'admin123',
+                name: { ar: 'المدير العام', fr: 'Directeur Général', en: 'General Director' },
+                role: 'admin'
+            },
+            teacher: {
+                username: 'teacher',
+                password: '123456',
+                name: { ar: 'أستاذة فاطمة', fr: 'Mme Fatima', en: 'Ms. Fatima' },
+                role: 'teacher',
+                level: 'PS',
+                group: 'A'
+            }
+        };
+
+        function changeLanguage(lang) {
+            currentLang = lang;
+            localStorage.setItem('preferredLanguage', lang);
+            
+            document.documentElement.lang = lang;
+            document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            
+            document.querySelectorAll('.lang-btn').forEach(btn => {
+                const btnLang = btn.textContent.includes('عربي') ? 'ar' : 
+                               btn.textContent.includes('Français') ? 'fr' : 'en';
+                btn.classList.toggle('active', btnLang === lang);
+            });
+            
+            updateUI();
+        }
+
+        function updateUI() {
+            const trans = t[currentLang];
+            
+            document.getElementById('loginTitle').textContent = trans.loginTitle;
+            document.getElementById('labelUsername').textContent = trans.username;
+            document.getElementById('labelPassword').textContent = trans.password;
+            document.getElementById('username').placeholder = trans.usernamePlaceholder;
+            document.getElementById('password').placeholder = trans.passwordPlaceholder;
+            document.getElementById('loginBtn').textContent = trans.loginBtn;
+            document.getElementById('demoTitle').textContent = trans.demoTitle;
+            document.getElementById('teacherLabel').textContent = trans.teacher;
+            document.getElementById('adminLabel').textContent = trans.admin;
+
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name[currentLang];
+                document.getElementById('userRole').textContent = currentUser.role === 'admin' ? trans.admin : trans.teacher;
+                
+                buildNavigation();
+                buildDashboard();
+                
+                if (currentUser.role === 'admin') {
+                    updateTeacherPage();
+                }
+            }
+        }
+
+        function login(event) {
+            event.preventDefault();
+            
+            const trans = t[currentLang];
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            const user = Object.values(defaultUsers).find(u => 
+                u.username === username && u.password === password
+            );
+
+            const teacherUser = teachers.find(t => 
+                t.username === username && t.password === password
+            );
+
+            const foundUser = user || teacherUser;
+
+            if (!foundUser) {
+                alert('❌ ' + trans.incorrectCredentials);
+                return;
+            }
+
+            currentUser = foundUser;
+            localStorage.setItem('currentUser', JSON.stringify(foundUser));
+            showMainSystem();
+        }
+
+        function showMainSystem() {
+            document.getElementById('loginPage').style.display = 'none';
+            document.getElementById('mainSystem').classList.add('active');
+
+            document.getElementById('userAvatar').textContent = currentUser.name[currentLang].charAt(0);
+            document.getElementById('userName').textContent = currentUser.name[currentLang];
+            document.getElementById('userRole').textContent = currentUser.role === 'admin' ? t[currentLang].admin : t[currentLang].teacher;
+
+            buildNavigation();
+            buildDashboard();
+            
+            if (currentUser.role === 'admin') {
+                renderTeachersTable();
+            }
+        }
+
+        function buildNavigation() {
+            const trans = t[currentLang];
+            const navMenu = document.getElementById('navMenu');
+            navMenu.innerHTML = '';
+
+            const menu = currentUser.role === 'admin' ? [
+                { icon: 'dashboard', label: trans.dashboard, page: 'dashboard' },
+                { icon: 'users', label: trans.manageTeachers, page: 'teachers' },
+                { icon: 'school', label: trans.students, page: 'students' },
+                { icon: 'chart-bar', label: trans.reports, page: 'reports' }
+            ] : [
+                { icon: 'dashboard', label: trans.dashboard, page: 'dashboard' },
+                { icon: 'users', label: trans.students, page: 'students' },
+                { icon: 'chart-bar', label: trans.reports, page: 'reports' }
+            ];
+
+            menu.forEach((item, index) => {
+                const li = document.createElement('li');
+                li.className = 'nav-item';
+                li.innerHTML = `
+                    <a class="nav-link ${index === 0 ? 'active' : ''}" onclick="showPage('${item.page}')">
+                        <i class="ti ti-${item.icon}"></i>
+                        <span>${item.label}</span>
+                    </a>
+                `;
+                navMenu.appendChild(li);
+            });
+        }
+
+        function buildDashboard() {
+            const trans = t[currentLang];
+            const statsGrid = document.getElementById('statsGrid');
+
+            if (currentUser.role === 'admin') {
+                const welcomeMsg = `${trans.welcome} ${currentUser.name[currentLang]}! ${trans.fullPermissions}`;
+                document.getElementById('dashboardMessage').textContent = welcomeMsg;
+                
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">${teachers.length + 1}</div>
+                                <div class="stat-label">${trans.totalTeachers}</div>
+                            </div>
+                            <div class="stat-icon blue"><i class="ti ti-users"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">${trans.totalStudents}</div>
+                            </div>
+                            <div class="stat-icon green"><i class="ti ti-users"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">6</div>
+                                <div class="stat-label">${trans.activeClasses}</div>
+                            </div>
+                            <div class="stat-icon orange"><i class="ti ti-building"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">3</div>
+                                <div class="stat-label">${trans.levels}</div>
+                            </div>
+                            <div class="stat-icon purple"><i class="ti ti-school"></i></div>
+                        </div>
+                    </div>
+                `;
+            } else {
+                const welcomeMsg = `${trans.welcome} ${currentUser.name[currentLang]}! ${currentUser.level} - ${trans.group} ${currentUser.group}`;
+                document.getElementById('dashboardMessage').textContent = welcomeMsg;
+                
+                statsGrid.innerHTML = `
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">0</div>
+                                <div class="stat-label">${trans.studentsCount}</div>
+                            </div>
+                            <div class="stat-icon blue"><i class="ti ti-users"></i></div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-header">
+                            <div>
+                                <div class="stat-value">${currentUser.level}</div>
+                                <div class="stat-label">${trans.level}</div>
+                            </div>
+                            <div class="stat-icon green"><i class="ti ti-school"></i></div>
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function updateTeacherPage() {
+            const trans = t[currentLang];
+            
+            document.getElementById('addTeacherTitle').textContent = trans.addNewTeacher;
+            document.getElementById('labelFullName').textContent = trans.fullName;
+            document.getElementById('labelTeacherUsername').textContent = trans.usernameField;
+            document.getElementById('labelTeacherPassword').textContent = trans.passwordField;
+            document.getElementById('labelLevel').textContent = trans.level;
+            document.getElementById('labelGroup').textContent = trans.group;
+            document.getElementById('btnAddTeacher').innerHTML = `<i class="ti ti-plus"></i> ${trans.addTeacher}`;
+            document.getElementById('teachersListTitle').textContent = trans.teachersList;
+            
+            document.getElementById('thName').textContent = trans.name;
+            document.getElementById('thUsername').textContent = trans.usernameField;
+            document.getElementById('thLevel').textContent = trans.level;
+            document.getElementById('thGroup').textContent = trans.group;
+            document.getElementById('thStatus').textContent = trans.status;
+            
+            renderTeachersTable();
+        }
+
+        function addTeacher() {
+            const trans = t[currentLang];
+            const name = document.getElementById('teacherName').value;
+            const username = document.getElementById('teacherUsername').value;
+            const password = document.getElementById('teacherPassword').value;
+            const level = document.getElementById('teacherLevel').value;
+            const group = document.getElementById('teacherGroup').value;
+
+            if (!name || !username || !password || !level || !group) {
+                alert('⚠️ ' + trans.fillAllFields);
+                return;
+            }
+
+            const newTeacher = {
+                id: Date.now(),
+                username,
+                password,
+                name: { ar: name, fr: name, en: name },
+                role: 'teacher',
+                level,
+                group
+            };
+
+            teachers.push(newTeacher);
+            localStorage.setItem('angloSchoolTeachers', JSON.stringify(teachers));
+
+            document.getElementById('teacherName').value = '';
+            document.getElementById('teacherUsername').value = '';
+            document.getElementById('teacherPassword').value = '';
+            document.getElementById('teacherLevel').value = '';
+            document.getElementById('teacherGroup').value = '';
+
+            renderTeachersTable();
+            buildDashboard();
+            alert('✅ ' + trans.teacherAddedSuccess);
+        }
+
+        function renderTeachersTable() {
+            const trans = t[currentLang];
+            const tbody = document.getElementById('teachersTableBody');
+            tbody.innerHTML = teachers.map((teacher, idx) => `
+                <tr>
+                    <td>${idx + 1}</td>
+                    <td>${teacher.name[currentLang]}</td>
+                    <td>${teacher.username}</td>
+                    <td><span class="badge badge-info">${teacher.level}</span></td>
+                    <td><span class="badge badge-info">${trans.group} ${teacher.group}</span></td>
+                    <td><span class="badge badge-success">${trans.active}</span></td>
+                </tr>
+            `).join('');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function logout() {
+            const trans = t[currentLang];
+            if (confirm(trans.logoutConfirm)) {
+                const savedLang = localStorage.getItem('preferredLanguage');
+                
+                localStorage.removeItem('currentUser');
+                currentUser = null;
+                document.getElementById('mainSystem').classList.remove('active');
+                document.getElementById('loginPage').style.display = 'flex';
+                document.getElementById('username').value = '';
+                document.getElementById('password').value = '';
+                
+                if (savedLang) {
+                    changeLanguage(savedLang);
+                }
+            }
+        }
+
+        window.onload = function() {
+            const savedLang = localStorage.getItem('preferredLanguage') || 'ar';
+            changeLanguage(savedLang);
+            
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainSystem();
+            }
+        };
+    </script>
+</body>
+</html>
